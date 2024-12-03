@@ -2,5 +2,9 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/java/com/example/project5/IdeaProjects/Project1" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/java/com/example/project5/IdeaProjects/Project2" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/java/com/example/project5/IdeaProjects/Project3" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/java/com/example/project5/IdeaProjects/Project4" vcs="Git" />
   </component>
 </project>
