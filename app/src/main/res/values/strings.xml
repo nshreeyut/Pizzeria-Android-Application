@@ -1,3 +1,39 @@
 <resources>
-    <string name="app_name">Project5</string>
+    <!-- App Title -->
+    <string name="app_name">RU Pizzeria</string>
+    <string name="title_ru_pizzeria_order">RU Pizzeria Order</string>
+
+    <!-- Dropdown Hints -->
+    <string name="pizza_style_hint">Select Pizza Style</string>
+    <string name="pizza_size_hint">Select Pizza Size</string>
+    <string name="pizza_type_hint">Select Pizza Type</string>
+
+    <!-- Labels -->
+    <string name="available_toppings">Available Toppings</string>
+    <string name="selected_toppings">Selected Toppings</string>
+    <string name="pizza_total_label">Pizza Total: $0.00</string>
+    <string name="pizza_image_desc">Image of the selected pizza</string>
+
+    <!-- Buttons -->
+    <string name="add_to_order_button">Add to Order</string>
+    <string name="clear_selection_button">Clear Selection</string>
+    <string name="view_order_cart_button">View Order Cart</string>
+
+    <!-- Status Messages -->
+    <string name="status_select_pizza">Please select a pizza type, style, and size.</string>
+    <string name="status_pizza_added">Pizza added to order.</string>
+    <string name="status_clear_selection">Selection cleared.</string>
+    <string name="status_error_crust_not_set">Error: Crust not set. Please select a valid pizza style.</string>
+    <string name="status_topping_limit_reached">You can only select up to 7 toppings!</string>
+
+    <!-- General Placeholder Values -->
+    <string name="select_placeholder">Select…</string>
+
+    <!-- Toast Messages -->
+    <string name="toast_topping_limit">You cannot add more than 7 toppings.</string>
+    <string name="toast_topping_removed">Topping removed from selection.</string>
+
+    <!-- Error Handling -->
+    <string name="error_image_not_found">No image available for the selected pizza.</string>
+    <string name="error_invalid_selection">Invalid selection. Please choose valid options.</string>
 </resources>

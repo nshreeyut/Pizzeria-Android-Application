@@ -12,7 +12,7 @@
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="RU Pizzeria Order"
+        android:text="@string/title_ru_pizzeria_order"
         android:textSize="24sp"
         android:textStyle="bold"
         app:layout_constraintTop_toTopOf="parent"
@@ -25,13 +25,13 @@
         android:id="@+id/pizzaStyleSpinner"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/title"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginTop="16dp"
-        android:hint="Pizza Style" />
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:hint="@string/pizza_style_hint" />
 
     <!-- Pizza Size Dropdown -->
     <Spinner
@@ -39,12 +39,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:hint="Pizza Size"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/pizzaStyleSpinner"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/pizzaStyleSpinner" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:hint="@string/pizza_size_hint" />
 
     <!-- Pizza Type Dropdown -->
     <Spinner
@@ -52,120 +52,116 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:hint="Pizza Type"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/pizzaSizeSpinner"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/pizzaSizeSpinner" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:hint="@string/pizza_type_hint" />
 
     <!-- Available Toppings Section -->
     <TextView
         android:id="@+id/availableToppingsLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:text="Available Toppings"
+        android:text="@string/available_toppings"
         android:textStyle="bold"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/pizzaTypeSpinner"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/pizzaTypeSpinner" />
+        android:layout_marginStart="16dp" />
 
-
+    <!-- Selected Toppings Section -->
     <ListView
         android:id="@+id/availableToppingsListView"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="200dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginEnd="8dp"
         app:layout_constraintEnd_toStartOf="@id/selectedToppingsListView"
-        app:layout_constraintTop_toBottomOf="@id/availableToppingsLabel"
-        app:layout_constraintBottom_toTopOf="@id/pizzaTotalLabel"
-        android:scrollbars="vertical" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/availableToppingsLabel" />
 
-    <!-- Selected Toppings Section -->
     <TextView
         android:id="@+id/selectedToppingsLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Selected Toppings"
+        android:text="@string/selected_toppings"
         android:textStyle="bold"
+        android:layout_marginTop="16dp"
         app:layout_constraintTop_toBottomOf="@id/pizzaTypeSpinner"
         app:layout_constraintStart_toEndOf="@id/availableToppingsListView"
-        android:layout_marginStart="16dp" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="16dp" />
 
     <ListView
         android:id="@+id/selectedToppingsListView"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginEnd="16dp"
+        android:layout_height="200dp"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
+        app:layout_constraintTop_toBottomOf="@id/selectedToppingsLabel"
         app:layout_constraintStart_toEndOf="@id/availableToppingsListView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/selectedToppingsLabel"
-        app:layout_constraintBottom_toTopOf="@id/pizzaTotalLabel"
-        android:scrollbars="vertical" />
+        android:layout_marginEnd="16dp" />
 
     <!-- Pizza Total -->
     <TextView
         android:id="@+id/pizzaTotalLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Pizza Total: $0.00"
+        android:text="@string/pizza_total_label"
         android:textSize="18sp"
+        app:layout_constraintTop_toBottomOf="@id/availableToppingsListView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/availableToppingsListView"
         android:layout_marginTop="16dp" />
 
-    <!-- Pizza Image -->
     <ImageView
         android:id="@+id/pizzaImageView"
         android:layout_width="200dp"
         android:layout_height="200dp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="8dp"
+        android:contentDescription="@string/pizza_image_desc"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/pizzaTotalLabel"
-        android:layout_marginTop="16dp"
-        android:contentDescription="Pizza Image" />
+        app:layout_constraintHorizontal_bias="0.497"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/pizzaTotalLabel" />
 
-    <!-- Action Buttons at the Bottom -->
     <Button
         android:id="@+id/addToOrderButton"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:text="@string/add_to_order_button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/clearSelectionButton"
+        app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="8dp"
-        android:layout_marginBottom="16dp"
-        android:text="Add to Order"
-        app:layout_constraintEnd_toStartOf="@+id/clearSelectionButton"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        android:layout_marginBottom="16dp" />
 
     <Button
         android:id="@+id/clearSelectionButton"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:text="@string/clear_selection_button"
+        app:layout_constraintStart_toEndOf="@id/addToOrderButton"
+        app:layout_constraintEnd_toStartOf="@id/viewOrderCartButton"
+        app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
-        android:layout_marginBottom="16dp"
-        android:text="Clear Selection"
-        app:layout_constraintEnd_toStartOf="@+id/viewOrderCartButton"
-        app:layout_constraintStart_toEndOf="@id/addToOrderButton"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        android:layout_marginBottom="16dp" />
 
     <Button
         android:id="@+id/viewOrderCartButton"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:text="@string/view_order_cart_button"
+        app:layout_constraintStart_toEndOf="@id/clearSelectionButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:text="View Your Order Cart"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/clearSelectionButton"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        android:layout_marginBottom="16dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
