@@ -1,5 +1,6 @@
 package com.example.project5;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -17,13 +18,13 @@ import com.example.project5.pizzeria.*;
 import com.example.project5.management.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class Order_Activity extends AppCompatActivity {
     private Pizza currentPizza;
     private PizzaFactory currentFactory;
-    private String selectedStyle;
-    private String selectedType;
-    private OrderManager orderManager; // OrderManager instance to manage orders
+    private String selectedStyle, selectedType;
+    private OrderManager orderManager;
 
     private Spinner pizzaStyleSpinner, pizzaSizeSpinner, pizzaTypeSpinner;
     private ListView availableToppingsListView, selectedToppingsListView;
@@ -35,7 +36,7 @@ public class Order_Activity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
+        orderManager = OrderManager.getInstance();
         // Initialize UI components
         pizzaStyleSpinner = findViewById(R.id.pizzaStyleSpinner);
         pizzaSizeSpinner = findViewById(R.id.pizzaSizeSpinner);
@@ -47,133 +48,112 @@ public class Order_Activity extends AppCompatActivity {
         viewOrderCartButton = findViewById(R.id.viewOrderCartButton);
         pizzaTotalLabel = findViewById(R.id.pizzaTotalLabel);
         pizzaImageView = findViewById(R.id.pizzaImageView);
-
-        // Set default label
-        pizzaTotalLabel.setText("Pizza Total: $0.00");
-
-        // Initialize dropdowns with data
+        // Set up adapters for toppings ListViews
+        ArrayAdapter<Topping> availableAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>(Arrays.asList(Topping.values())));
+        availableToppingsListView.setAdapter(availableAdapter);
+        ArrayAdapter<Topping> selectedAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
+        selectedToppingsListView.setAdapter(selectedAdapter);
         initializeDropdowns();
-
-        // Set up listeners
         setupListeners();
+        pizzaTotalLabel.setText("Pizza Total: $0.00");
     }
 
     private void initializeDropdowns() {
-        // Populate pizza style spinner
-        ArrayAdapter<String> styleAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item,
-                new String[]{"New York Style", "Chicago Style"});
+        String defaultSelection = "Make a Selection";
+        ArrayAdapter<String> styleAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{defaultSelection, "New York Style", "Chicago Style"});
         styleAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         pizzaStyleSpinner.setAdapter(styleAdapter);
-
-        // Populate pizza type spinner
-        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item,
-                new String[]{"Deluxe", "BBQ Chicken", "Meatzza", "Build Your Own"});
+        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{defaultSelection, "Deluxe", "BBQ Chicken", "Meatzza", "Build Your Own"});
         typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         pizzaTypeSpinner.setAdapter(typeAdapter);
-
-        // Populate pizza size spinner
-        ArrayAdapter<Size> sizeAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item,
-                Size.values());
+        ArrayAdapter<String> sizeAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{defaultSelection, "Small", "Medium", "Large"});
         sizeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         pizzaSizeSpinner.setAdapter(sizeAdapter);
-
-        // Populate available toppings
-        ArrayAdapter<Topping> toppingAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1,
-                Topping.values());
-        availableToppingsListView.setAdapter(toppingAdapter);
     }
 
     private void setupListeners() {
-        // Set listener for pizzaStyleSpinner
         pizzaStyleSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selectedStyle = parent.getItemAtPosition(position).toString();
-                onPizzaStyleSelected(selectedStyle);
-                updatePizzaImage();
+                String style = parent.getItemAtPosition(position).toString();
+                if (!style.equals("Make a Selection")) {
+                    selectedStyle = style;
+                    onPizzaStyleSelected(style);
+                    if (selectedType != null) {
+                        updatePizzaImage();
+                    }
+                }
             }
-
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                // Optional: Handle no selection
-            }
-        });
 
-        // Set listener for pizzaTypeSpinner
+            } });
         pizzaTypeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selectedType = parent.getItemAtPosition(position).toString();
-                onPizzaTypeSelected(selectedType);
-                updatePizzaImage();
+                String type = parent.getItemAtPosition(position).toString();
+                if (!type.equals("Make a Selection")) {
+                    selectedType = type;
+                    onPizzaTypeSelected(type);
+                }
             }
-
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                // Optional: Handle no selection
-            }
-        });
+            } });
 
-        // Set listener for pizzaSizeSpinner
         pizzaSizeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (currentPizza != null) {
-                    currentPizza.setSize(Size.valueOf(parent.getItemAtPosition(position).toString()));
+                String size = parent.getItemAtPosition(position).toString();
+
+                // Ensure style is selected first
+                if (selectedStyle == null || selectedStyle.equals("Make a Selection")) {
+                    Toast.makeText(Order_Activity.this, "Please select a pizza style before selecting size.", Toast.LENGTH_SHORT).show();
+                    pizzaSizeSpinner.setSelection(0); // Reset size to "Make a Selection"
+                    return;
+                }
+
+                // Ensure type is selected
+                if (selectedType == null || selectedType.equals("Make a Selection")) {
+                    Toast.makeText(Order_Activity.this, "Please select a pizza type before selecting size.", Toast.LENGTH_SHORT).show();
+                    pizzaSizeSpinner.setSelection(0); // Reset size to "Make a Selection"
+                    return;
+                }
+
+                // If valid size is selected, set it and update price
+                if (!size.equals("Make a Selection") && currentPizza != null) {
+                    currentPizza.setSize(Size.valueOf(size.toUpperCase()));
                     updatePizzaPrice();
                 }
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                // Optional: Handle no selection
+                // Do nothing
             }
         });
+        availableToppingsListView.setOnItemClickListener((parent, view, position, id) -> {
+            if (currentPizza instanceof BuildYourOwn) {
+                Topping topping = (Topping) parent.getItemAtPosition(position);
+                moveToppingToSelected(topping);
+            } else {
+                Toast.makeText(this, "Topping selection is only allowed for 'Build Your Own' pizzas.", Toast.LENGTH_SHORT).show();
+            } });
+        selectedToppingsListView.setOnItemClickListener((parent, view, position, id) -> {
+            if (currentPizza instanceof BuildYourOwn) {
+                Topping topping = (Topping) parent.getItemAtPosition(position);
+                moveToppingToAvailable(topping);
+            } else {
+                Toast.makeText(this, "Topping deselection is only allowed for 'Build Your Own' pizzas.", Toast.LENGTH_SHORT).show();
+            } });
 
-        // Set listener for Add to Order button
         addToOrderButton.setOnClickListener(v -> onAddToOrderClick());
-
-        // Set listener for Clear Selection button
         clearSelectionButton.setOnClickListener(v -> clearSelection());
-
-        // Set listener for View Order Cart button
         viewOrderCartButton.setOnClickListener(v -> viewOrderCart());
     }
 
-
-    private void onPizzaTypeSelected(String pizzaType) {
-        if (pizzaType == null || currentFactory == null) return;
-
-        selectedToppingsListView.setAdapter(null);
-
-        switch (pizzaType) {
-            case "Deluxe":
-                currentPizza = currentFactory.createDeluxe();
-                break;
-            case "BBQ Chicken":
-                currentPizza = currentFactory.createBBQChicken();
-                break;
-            case "Meatzza":
-                currentPizza = currentFactory.createMeatzza();
-                break;
-            case "Build Your Own":
-                currentPizza = currentFactory.createBuildYourOwn();
-                break;
-            default:
-                currentPizza = null;
-                return; // Exit if no valid pizza type is selected
-        }
-
-        currentPizza.setSize(Size.SMALL);
-        updatePizzaPrice(); // Update price based on default size
-    }
-
-
     private void onPizzaStyleSelected(String style) {
+        // Reset the current factory based on the selected style
         switch (style) {
             case "New York Style":
                 currentFactory = new NYPizza();
@@ -181,68 +161,229 @@ public class Order_Activity extends AppCompatActivity {
             case "Chicago Style":
                 currentFactory = new ChicagoPizza();
                 break;
+            default:
+                currentFactory = null;
+                Toast.makeText(this, "Invalid pizza style selected.", Toast.LENGTH_SHORT).show();
+                return;
         }
-        if (currentPizza == null && selectedType != null) {
-            onPizzaTypeSelected(selectedType);
+        updatePizzaImage();
+        if (selectedType != null && selectedType.equals("Build Your Own")) {
+            ArrayAdapter<Topping> availableAdapter = (ArrayAdapter<Topping>) availableToppingsListView.getAdapter();
+            ArrayAdapter<Topping> selectedAdapter = (ArrayAdapter<Topping>) selectedToppingsListView.getAdapter();
+            if (availableAdapter != null) {
+                availableAdapter.clear();
+                availableAdapter.addAll(Arrays.asList(Topping.values())); // Reset all toppings to available
+            }
+            if (selectedAdapter != null) {
+                selectedAdapter.clear(); // Clear selected toppings
+            }
+            if (availableAdapter != null) availableAdapter.notifyDataSetChanged();
+            if (selectedAdapter != null) selectedAdapter.notifyDataSetChanged();
+        }
+        if (selectedType != null && !selectedType.equals("Make a Selection")) {
+            onPizzaTypeSelected(selectedType); // Recreate the pizza for the new style
         }
     }
+
+
+    private void onPizzaTypeSelected(String type) {
+        if (type.equals("Make a Selection")) {
+            Toast.makeText(this, "Please select a valid pizza type.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (selectedStyle == null || selectedStyle.equals("Make a Selection")) {
+            Toast.makeText(this, "Please select a pizza style before selecting type.", Toast.LENGTH_SHORT).show();
+            pizzaTypeSpinner.setSelection(0); // Reset type to "Make a Selection"
+            return;
+        }
+        selectedType = type;
+        ArrayAdapter<Topping> selectedAdapter = (ArrayAdapter<Topping>) selectedToppingsListView.getAdapter();
+        ArrayAdapter<Topping> availableAdapter = (ArrayAdapter<Topping>) availableToppingsListView.getAdapter();
+        if (selectedAdapter != null) selectedAdapter.clear();
+        if (availableAdapter != null) availableAdapter.clear();
+
+        // Create pizza based on the selected type
+        switch (type) {
+            case "Deluxe":
+                currentPizza = currentFactory.createDeluxe();
+                selectedAdapter.addAll(currentPizza.getToppings());
+                disableToppingsSelection();
+                break;
+
+            case "BBQ Chicken":
+                currentPizza = currentFactory.createBBQChicken();
+                selectedAdapter.addAll(currentPizza.getToppings());
+                disableToppingsSelection();
+                break;
+
+            case "Meatzza":
+                currentPizza = currentFactory.createMeatzza();
+                selectedAdapter.addAll(currentPizza.getToppings());
+                disableToppingsSelection();
+                break;
+
+            case "Build Your Own":
+                currentPizza = currentFactory.createBuildYourOwn();
+                availableAdapter.addAll(Arrays.asList(Topping.values()));
+                enableToppingsSelection();
+                break;
+
+            default:
+                Toast.makeText(this, "Invalid pizza type selected.", Toast.LENGTH_SHORT).show();
+                return;
+        }
+
+        // Notify adapters of changes
+        selectedAdapter.notifyDataSetChanged();
+        availableAdapter.notifyDataSetChanged();
+
+        // Update image dynamically
+        updatePizzaImage();
+
+        // Update price if size is already selected
+        String selectedSize = pizzaSizeSpinner.getSelectedItem() != null
+                ? pizzaSizeSpinner.getSelectedItem().toString()
+                : "Make a Selection";
+
+        if (!selectedSize.equals("Make a Selection") && currentPizza != null) {
+            currentPizza.setSize(Size.valueOf(selectedSize.toUpperCase()));
+            updatePizzaPrice();
+        }
+    }
+
 
     private void updatePizzaPrice() {
         if (currentPizza == null || currentPizza.getSize() == null) {
             pizzaTotalLabel.setText("Pizza Total: $0.00");
             return;
         }
-
-        double totalPrice = currentPizza.price();
+        double price = currentPizza.price();
         if (currentPizza instanceof BuildYourOwn) {
             int toppingCount = selectedToppingsListView.getCount();
-            totalPrice += toppingCount * BuildYourOwn.getToppingCost();
+            price += toppingCount * BuildYourOwn.getToppingCost();
         }
-
-        pizzaTotalLabel.setText(String.format("Pizza Total: $%.2f", totalPrice));
+        pizzaTotalLabel.setText(String.format("Pizza Total: $%.2f", price));
     }
 
     private void updatePizzaImage() {
-        if (selectedStyle == null || selectedType == null) return;
-
-        String imagePath = selectedStyle.toLowerCase().replace(" ", "_")
-                + "_" + selectedType.toLowerCase().replace(" ", "_") + ".png";
-        int imageResId = getResources().getIdentifier(imagePath, "drawable", getPackageName());
-        pizzaImageView.setImageResource(imageResId);
-    }
-
-    private void onAddToOrderClick() {
-        if (currentPizza == null || pizzaSizeSpinner.getSelectedItem() == null) {
-            Toast.makeText(this, "Please select a pizza type, style, and size.", Toast.LENGTH_SHORT).show();
+        if (selectedStyle == null || selectedType == null ||
+                selectedStyle.equals("Make a Selection") || selectedType.equals("Make a Selection")) {
+            pizzaImageView.setImageResource(0); // Default/blank image
             return;
         }
-
-        if (currentPizza instanceof BuildYourOwn) {
-            ArrayList<Topping> selectedToppings = new ArrayList<>();
-            for (int i = 0; i < selectedToppingsListView.getCount(); i++) {
-                selectedToppings.add((Topping) selectedToppingsListView.getItemAtPosition(i));
-            }
-            ((BuildYourOwn) currentPizza).setToppings(selectedToppings);
+        // Construct image path based on style and type
+        String imagePath = selectedStyle.toLowerCase().replace(" ", "_")
+                + "_" + selectedType.toLowerCase().replace(" ", "_");
+        // Fetch the resource ID of the image
+        int imageResId = getResources().getIdentifier(imagePath, "drawable", getPackageName());
+        if (imageResId != 0) {
+            pizzaImageView.setImageResource(imageResId);
+        } else {
+            pizzaImageView.setImageResource(0); // Default/blank image if not found
+            Toast.makeText(this, "Image not found for the selected style and type.", Toast.LENGTH_SHORT).show();
         }
+    }
 
-        orderManager.addPizzaToCurrentOrder(currentPizza);
-        Toast.makeText(this, "Pizza added to order.", Toast.LENGTH_SHORT).show();
-        clearSelection();
+
+    private void moveToppingToSelected(Topping topping) {
+        ArrayAdapter<Topping> availableAdapter = (ArrayAdapter<Topping>) availableToppingsListView.getAdapter();
+        ArrayAdapter<Topping> selectedAdapter = (ArrayAdapter<Topping>) selectedToppingsListView.getAdapter();
+        if (availableAdapter != null && selectedAdapter != null) {
+            if (selectedAdapter.getCount() >= 7) {
+                Toast.makeText(this, "Maximum of 7 toppings allowed for Build Your Own pizzas.", Toast.LENGTH_SHORT).show();
+                return;  }  // Prevent adding more toppings
+            availableAdapter.remove(topping);
+            selectedAdapter.add(topping);
+            availableAdapter.notifyDataSetChanged();
+            selectedAdapter.notifyDataSetChanged();
+            updatePizzaPrice();
+        }
+    }
+
+    private void moveToppingToAvailable(Topping topping) {
+        ArrayAdapter<Topping> availableAdapter = (ArrayAdapter<Topping>) availableToppingsListView.getAdapter();
+        ArrayAdapter<Topping> selectedAdapter = (ArrayAdapter<Topping>) selectedToppingsListView.getAdapter();
+        if (availableAdapter != null && selectedAdapter != null) {
+            selectedAdapter.remove(topping);
+            availableAdapter.add(topping);
+            availableAdapter.notifyDataSetChanged();
+            selectedAdapter.notifyDataSetChanged();
+            updatePizzaPrice();
+        }
     }
 
     private void clearSelection() {
         pizzaStyleSpinner.setSelection(0);
         pizzaTypeSpinner.setSelection(0);
         pizzaSizeSpinner.setSelection(0);
-        availableToppingsListView.clearChoices();
-        selectedToppingsListView.clearChoices();
-        pizzaTotalLabel.setText("Pizza Total: $0.00");
-        pizzaImageView.setImageResource(0); // Reset image view
+
+        // Clear toppings
+        ArrayAdapter<Topping> selectedAdapter = (ArrayAdapter<Topping>) selectedToppingsListView.getAdapter();
+        ArrayAdapter<Topping> availableAdapter = (ArrayAdapter<Topping>) availableToppingsListView.getAdapter();
+
+        if (selectedAdapter != null) selectedAdapter.clear();
+        if (availableAdapter != null) {
+            availableAdapter.clear();
+            availableAdapter.addAll(Arrays.asList(Topping.values())); // Reset available toppings
+        }
+
+        if (selectedAdapter != null) selectedAdapter.notifyDataSetChanged();
+        if (availableAdapter != null) availableAdapter.notifyDataSetChanged();
+
+        // Reset pizza state
         currentPizza = null;
+        currentFactory = null;
+        selectedType = null;
+        selectedStyle = null;
+
+        // Reset UI
+        pizzaTotalLabel.setText("Pizza Total: $0.00");
+        pizzaImageView.setImageResource(0);
     }
 
+    private void onAddToOrderClick() {
+        if (selectedType == null || selectedType.equals("Make a Selection")) {
+            Toast.makeText(this, "Please select a pizza type before adding to the order.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (selectedStyle == null || selectedStyle.equals("Make a Selection")) {
+            Toast.makeText(this, "Please select a pizza style before adding to the order.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (currentPizza == null || currentPizza.getSize() == null) {
+            Toast.makeText(this, "Please select a pizza size before adding to the order.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (currentPizza instanceof BuildYourOwn) {
+            // Add user-selected toppings to the pizza
+            ArrayList<Topping> selectedToppings = new ArrayList<>();
+            for (int i = 0; i < selectedToppingsListView.getCount(); i++) {
+                selectedToppings.add((Topping) selectedToppingsListView.getItemAtPosition(i));
+            }
+            currentPizza.getToppings().clear();
+            currentPizza.getToppings().addAll(selectedToppings);
+        }
+
+        orderManager.addPizzaToCurrentOrder(currentPizza);
+        Toast.makeText(this, "Pizza added to order!", Toast.LENGTH_SHORT).show();
+        clearSelection();
+    }
+
+
+
     private void viewOrderCart() {
-        // Navigate to Order Details Activity
-        Toast.makeText(this, "Viewing Order Cart", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, Order_Detail_Activity.class);
+        startActivity(intent);
+    }
+
+    private void enableToppingsSelection() {
+        availableToppingsListView.setEnabled(true);
+        selectedToppingsListView.setEnabled(true);
+    }
+
+    private void disableToppingsSelection() {
+        availableToppingsListView.setEnabled(false);
+        selectedToppingsListView.setEnabled(false);
     }
 }

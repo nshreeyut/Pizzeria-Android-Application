@@ -4,14 +4,29 @@
     <string name="title_ru_pizzeria_order">RU Pizzeria Order</string>
 
     <!-- Dropdown Hints -->
-    <string name="pizza_style_hint">Select Pizza Style</string>
+    <string name="pizza_style_hint">Make a Selection</string>
     <string name="pizza_size_hint">Select Pizza Size</string>
     <string name="pizza_type_hint">Select Pizza Type</string>
+
+    <!-- Pizza Styles -->
+    <string name="new_york_style">New York Style</string>
+    <string name="chicago_style">Chicago Style</string>
+
+    <!-- Pizza Types -->
+    <string name="deluxe">Deluxe</string>
+    <string name="bbq_chicken">BBQ Chicken</string>
+    <string name="meatzza">Meatzza</string>
+    <string name="build_your_own">Build Your Own</string>
+
+    <!-- Pizza Sizes -->
+    <string name="small">Small</string>
+    <string name="medium">Medium</string>
+    <string name="large">Large</string>
 
     <!-- Labels -->
     <string name="available_toppings">Available Toppings</string>
     <string name="selected_toppings">Selected Toppings</string>
-    <string name="pizza_total_label">Pizza Total: $0.00</string>
+    <string name="pizza_total_label">Pizza Total: $%.2f</string>
     <string name="pizza_image_desc">Image of the selected pizza</string>
 
     <!-- Buttons -->
@@ -20,20 +35,34 @@
     <string name="view_order_cart_button">View Order Cart</string>
 
     <!-- Status Messages -->
-    <string name="status_select_pizza">Please select a pizza type, style, and size.</string>
-    <string name="status_pizza_added">Pizza added to order.</string>
-    <string name="status_clear_selection">Selection cleared.</string>
-    <string name="status_error_crust_not_set">Error: Crust not set. Please select a valid pizza style.</string>
-    <string name="status_topping_limit_reached">You can only select up to 7 toppings!</string>
-
-    <!-- General Placeholder Values -->
-    <string name="select_placeholder">Select…</string>
+    <string name="status_select_pizza_style">Please select a pizza style before selecting type.</string>
+    <string name="status_select_pizza_type">Please select a pizza type before selecting size.</string>
+    <string name="status_select_pizza_size">Please select a pizza size before adding to the order.</string>
+    <string name="status_pizza_added">Pizza added to order!</string>
+    <string name="status_invalid_pizza_style">Invalid pizza style selected.</string>
+    <string name="status_topping_selection_not_allowed">Topping selection is only allowed for Build Your Own pizzas.</string>
+    <string name="status_topping_deselection_not_allowed">Topping deselection is only allowed for Build Your Own pizzas.</string>
+    <string name="status_topping_limit_reached">Maximum of 7 toppings allowed for Build Your Own pizzas.</string>
+    <string name="toast_clear_selection">All fields have been cleared</string>
 
     <!-- Toast Messages -->
-    <string name="toast_topping_limit">You cannot add more than 7 toppings.</string>
-    <string name="toast_topping_removed">Topping removed from selection.</string>
+    <string name="toast_select_pizza_style">Please select a pizza style before selecting size.</string>
+    <string name="toast_select_pizza_type">Please select a pizza type before selecting size.</string>
+    <string name="toast_select_valid_type">Please select a valid pizza type.</string>
+    <string name="toast_invalid_selection">Invalid selection. Please choose valid options.</string>
 
     <!-- Error Handling -->
-    <string name="error_image_not_found">No image available for the selected pizza.</string>
+    <string name="error_image_not_found">Image not found for the selected style and type.</string>
     <string name="error_invalid_selection">Invalid selection. Please choose valid options.</string>
+
+    <string name="subtotal_label">Subtotal: $%.2f</string>
+    <string name="tax_label">Tax: $%.2f</string>
+    <string name="total_cost_label">Total Cost: $%.2f</string>
+
+    <string name="confirm_clear_history_title">Confirm Clear History</string>
+    <string name="confirm_clear_history_message">Are you sure you want to clear all order history? This action cannot be undone.</string>
+    <string name="order_cleared_message">Order history cleared.</string>
+    <string name="no_orders_to_clear_message">No orders to clear.</string>
+
+
 </resources>

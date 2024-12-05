@@ -71,6 +71,14 @@ public abstract class Pizza {
         return toppings;
     }
 
+    public String getName() {
+        return this.getClass().getSimpleName(); // Returns the class name (e.g., Deluxe, Meatzza)
+    }
+
+    public String getStyle() {
+        return crust != null ? crust.name() : "Unknown Style";
+    }
+
     /**
      * Returns a string representation of the pizza,
      * including the list of toppings, crust type, and size.

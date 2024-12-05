@@ -21,5 +21,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.example.project5.Order_Detail_Activity"
+            android:exported="true" />
+
+        <activity android:name="com.example.project5.Order_History_Activity"
+            android:exported="true" />
     </application>
 </manifest>

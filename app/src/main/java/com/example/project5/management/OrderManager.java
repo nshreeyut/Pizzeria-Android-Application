@@ -1,13 +1,7 @@
-/**
- * @author Shreeyut
- * @author Andy
- */
 package com.example.project5.management;
 
 import com.example.project5.pizzeria.Pizza;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,16 +11,29 @@ import java.util.List;
  * It provides functionality for adding, managing, and exporting orders.
  */
 public class OrderManager {
-    private List<Order> historicalOrders;    // List of past (historical) orders
-    private Order currentOrder;              // The active order being created
+    private static OrderManager instance;            // Singleton instance
+    private List<Order> historicalOrders;           // List of past (historical) orders
+    private Order currentOrder;                     // The active order being created
 
     /**
-     * Constructor for OrderManager.
+     * Private constructor for OrderManager.
      * Initializes empty lists for current and historical orders.
      */
-    public OrderManager() {
+    private OrderManager() {
         this.historicalOrders = new ArrayList<>();
         this.currentOrder = new Order();            // Start with a new active order
+    }
+
+    /**
+     * Provides the Singleton instance of OrderManager.
+     * If the instance does not exist, it creates one.
+     * @return The Singleton instance of OrderManager.
+     */
+    public static synchronized OrderManager getInstance() {
+        if (instance == null) {
+            instance = new OrderManager();
+        }
+        return instance;
     }
 
     /**
@@ -56,7 +63,8 @@ public class OrderManager {
     }
 
     /**
-     * Places the current order, adds it to the current orders list, and resets the active order.
+     * Places the current order, adds it to the historical orders list, and resets the active order.
+     * @return true if the order was placed successfully, false otherwise.
      */
     public boolean placeOrder() {
         if (currentOrder != null && !currentOrder.getPizzas().isEmpty()) {
@@ -85,20 +93,6 @@ public class OrderManager {
         return false;
     }
 
-    /**
-     * Exports all historical orders to a text file.
-     * @param filename The name of the file to export to.
-     * @throws IOException if there is an error writing to the file.
-     */
-    public void exportOrders(String filename) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
-            for (Order order : historicalOrders) {
-                writer.write(order.toString());
-                writer.newLine();
-                writer.newLine();
-            }
-        }
-    }
 
     /**
      * Clears the current order, resetting to a new empty order.
@@ -111,10 +105,9 @@ public class OrderManager {
 
     /**
      * Sets the current order to the order passed in.
-     * @param order Order passed in
+     * @param order The order to be set as current.
      */
     public void setCurrentOrder(Order order) {
         this.currentOrder = order;
     }
-
 }
