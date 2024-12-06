@@ -38,7 +38,7 @@ public class Order_History_Activity extends AppCompatActivity {
         historicalOrders = orderManager.getHistoricalOrders();
 
         // Set up RecyclerView with item click listener
-        orderHistoryAdapter = new OrderHistoryAdapter(historicalOrders, this::showCancelOrderDialog);
+        orderHistoryAdapter = new OrderHistoryAdapter(historicalOrders, this::showOrderOptionsDialog);
         orderHistoryRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         orderHistoryRecyclerView.setAdapter(orderHistoryAdapter);
 
@@ -73,16 +73,26 @@ public class Order_History_Activity extends AppCompatActivity {
         });
     }
 
-    private void showCancelOrderDialog(Order order, int position) {
+    private void showOrderOptionsDialog(Order order, int position) {
         new AlertDialog.Builder(this)
-                .setTitle("Cancel Order")
-                .setMessage("Are you sure you want to cancel this order?")
-                .setPositiveButton("Yes", (dialog, which) -> {
-                    historicalOrders.remove(position);
-                    orderHistoryAdapter.notifyItemRemoved(position);
-                    Toast.makeText(this, "Order canceled.", Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton("No", null)
+                .setTitle("Order Options")
+                .setMessage("What would you like to do with this order?")
+                .setPositiveButton("Edit Order", (dialog, which) -> editOrder(order))
+                .setNegativeButton("Cancel Order", (dialog, which) -> cancelOrder(order, position))
+                .setNeutralButton("Close", null)
                 .show();
+    }
+
+    private void cancelOrder(Order order, int position) {
+        historicalOrders.remove(position);
+        orderHistoryAdapter.notifyItemRemoved(position);
+        Toast.makeText(this, "Order canceled.", Toast.LENGTH_SHORT).show();
+    }
+
+    private void editOrder(Order order) {
+        orderManager.setCurrentOrder(order); // Set the selected order as the current order
+        Intent intent = new Intent(this, Order_Detail_Activity.class);
+        startActivity(intent);
+        finish(); // Close the current activity
     }
 }
