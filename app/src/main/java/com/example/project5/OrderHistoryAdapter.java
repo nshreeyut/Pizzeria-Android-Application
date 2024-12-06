@@ -32,8 +32,8 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
         Order order = orderList.get(position);
 
-        holder.orderNumberTextView.setText(String.format("Order #%d", position + 1));
-        holder.orderDetailsTextView.setText(order.toString()); // Assuming `Order` has a `toString` method to describe its contents
+        holder.orderNumberTextView.setText(holder.itemView.getContext().getString(R.string.order_number_label, position + 1));
+        holder.orderDetailsTextView.setText(order.toString());
 
         holder.itemView.setOnClickListener(v -> {
             if (onOrderClickListener != null) {

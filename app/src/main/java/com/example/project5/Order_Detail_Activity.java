@@ -107,17 +107,23 @@ public class Order_Detail_Activity extends AppCompatActivity implements PizzaCar
     }
 
     private void updateOrderDetails() {
+        if (pizzaList.isEmpty()) {
+            subtotalLabel.setText(getString(R.string.subtotal_label, 0.0));
+            taxLabel.setText(getString(R.string.tax_label, 0.0));
+            totalCostLabel.setText(getString(R.string.total_cost_label, 0.0));
+            return;
+        }
         double subtotal = 0.0;
         for (Pizza pizza : pizzaList) {
             subtotal += pizza.price();
         }
-        double tax = subtotal * 0.07; // Assuming a 7% tax rate
-        double totalCost = subtotal + tax;
-
-        subtotalLabel.setText(String.format("Subtotal: $%.2f", subtotal));
-        taxLabel.setText(String.format("Tax: $%.2f", tax));
-        totalCostLabel.setText(String.format("Total Cost: $%.2f", totalCost));
+        double totalCost = orderManager.getCurrentOrder().calculateTotal();
+        double tax = totalCost - subtotal;
+        subtotalLabel.setText(getString(R.string.subtotal_label, subtotal));
+        taxLabel.setText(getString(R.string.tax_label, tax));
+        totalCostLabel.setText(getString(R.string.total_cost_label, totalCost));
     }
+
 
     @Override
     public void onPizzaClick(Pizza pizza, int position) {

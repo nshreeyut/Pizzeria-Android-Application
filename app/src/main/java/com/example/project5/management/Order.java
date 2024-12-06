@@ -69,7 +69,6 @@ public class Order {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Order Number: ").append(number).append("\n");
         for (Pizza pizza : pizzas) {
             sb.append(pizza.toString()).append("\n");
         }

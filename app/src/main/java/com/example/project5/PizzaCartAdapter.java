@@ -34,21 +34,11 @@ public class PizzaCartAdapter extends RecyclerView.Adapter<PizzaCartAdapter.Pizz
     @Override
     public void onBindViewHolder(@NonNull PizzaViewHolder holder, int position) {
         Pizza pizza = pizzaList.get(position);
-
-        // Set pizza name
         holder.pizzaNameTextView.setText(pizza instanceof BuildYourOwn ? "Build Your Own" : pizza.getClass().getSimpleName());
-
-        // Set pizza style
         holder.pizzaStyleTextView.setText(pizza.getCrust() != null ? "Style: " + pizza.getCrust() : "Style: None");
-
-        // Handle toppings
         List<Topping> toppings = pizza.getToppings();
         holder.pizzaToppingsTextView.setText(toppings.isEmpty() ? "Toppings: None" : "Toppings: " + toppings.toString());
-
-        // Handle price
-        holder.pizzaPriceTextView.setText(String.format("Price: $%.2f", pizza.price()));
-
-        // Set click listener for pizza removal
+        holder.pizzaPriceTextView.setText(holder.itemView.getContext().getString(R.string.pizza_price_label, pizza.price()));
         holder.itemView.setOnClickListener(v -> listener.onPizzaClick(pizza, position));
     }
 
